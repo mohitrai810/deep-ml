@@ -1,32 +1,22 @@
 import torch
 
+
 def mmlu_log_prob_score(log_probs: list, correct_answers: list) -> dict:
-    """
-    Compute MMLU-style log-probability scoring metrics using PyTorch.
-    
-    Args:
-        log_probs: List of lists, where each inner list contains 
-                   log-probabilities for each answer choice
-        correct_answers: List of correct answer indices (0-indexed)
-    
-    Returns:
-        Dictionary with 'accuracy', 'predictions', and 'avg_correct_prob'
-    """
-    d = dict()
-    accuracy = 0
-    predictions = []
-    avg_correct_prob = 0.0
-    for i, ch in enumerate(log_probs):
-        res = ch.index(max(ch))
-        if res == correct_answers[i]:
-            accuracy += 1
-        predictions.append(res)
-    accuracy /= len(log_probs)
-    for i, ch in enumerate(log_probs):
-        probs = torch.softmax(torch.tensor(ch, dtype=torch.float32),dim=0)
-        avg_correct_prob += probs[correct_answers[i]].item()
-    avg_correct_prob = round(avg_correct_prob / len(log_probs), 4)
-    d["accuracy"] = round(accuracy,4)
-    d["predictions"] = predictions
-    d["avg_correct_prob"] = avg_correct_prob
-    return d
+  if not log_probs:
+    return {"accuracy": 0.0, "predictions": [], "avg_correct_prob": 0.0}
+
+  lp = torch.tensor(log_probs, dtype=torch.float64)
+  targets = torch.tensor(correct_answers, dtype=torch.long)
+
+  predictions = torch.argmax(lp, dim=1)
+  accuracy = (predictions == targets).to(torch.float64).mean().item()
+
+  probs = torch.softmax(lp, dim=1)
+  correct_probs = probs[torch.arange(targets.size(0)), targets]
+  avg_correct_prob = correct_probs.mean().item()
+
+  return {
+      "accuracy": round(accuracy, 4),
+      "predictions": predictions.tolist(),
+      "avg_correct_prob": round(avg_correct_prob, 4),
+  }

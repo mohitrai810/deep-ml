@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-23T09:59:03.146Z",
+  "generated_at": "2026-11-27T05:12:53.022Z",
   "items": {
     "problem:1": {
       "kind": "problem",
@@ -127,9 +127,9 @@
       "url": "https://www.deep-ml.com/problems/316",
       "path": "problems/0316-mmlu-log-probability-scoring",
       "first_solved_at": "2026-11-23T09:59:02.350Z",
-      "last_pushed_at": "2026-11-23T09:59:02.350Z",
+      "last_pushed_at": "2026-11-27T05:12:52.725Z",
       "language": "python",
-      "lines": 33
+      "lines": 23
     }
   }
 }
